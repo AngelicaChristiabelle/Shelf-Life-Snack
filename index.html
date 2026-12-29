@@ -10,9 +10,9 @@
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10181e;--card:#19242c;--ink:#e8eef2;--mute:#9aabb6;--line:#3c4c58;--beam:#5aa3d9;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#10181e;--card:#19242c;--ink:#e8eef2;--mute:#9aabb6;--line:#3c4c58;--beam:#5aa3d9;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}
 main{max-width:980px;margin:auto;padding:16px}
-h1{margin:0;font-size:24px}h2{font-size:17px;margin:22px 0 8px}
+h1{margin:0;font-size:24px;font-weight:600}h2{font-size:17px;margin:22px 0 8px}
 p{margin:4px 0;color:var(--mute)}
 button,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:5px;padding:7px 10px}
 button{cursor:pointer}
@@ -30,79 +30,146 @@ button{cursor:pointer}
 .key i{display:inline-block;width:12px;height:12px;margin-right:4px;border:1px dashed var(--line)}
 #form{background:var(--card);border-top:3px solid var(--beam);padding:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:end}
 label{display:flex;flex-direction:column;font-size:13px;color:var(--mute)}
+fieldset{width:100%;display:flex;flex-wrap:wrap;gap:8px;border:1px solid var(--line);border-radius:5px;margin:0}
 #msg{width:100%;min-height:1.5em;color:var(--ink)}
 table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+/* dashboard */
+:root,:root:not([data-theme="light"]),:root[data-theme="dark"]{--bg:#f4f5f8;--card:#fff;--ink:#1c2130;--mute:#667085;--line:#d5d9e2;--beam:#3b3fd8;color-scheme:light}
+body{font:14px/1.5 "Segoe UI",Roboto,Arial,sans-serif}
+nav{background:var(--beam);color:#fff;padding:12px;display:flex;flex-wrap:wrap;gap:4px}
+nav b{width:100%;font-size:17px;margin-bottom:6px}
+nav a{color:#fff;text-decoration:none;padding:7px 12px;border-radius:6px}
+nav a:hover,nav a:focus{background:#fff;color:var(--beam)}
+main{max-width:1100px;min-width:0;width:100%}
+@media(min-width:800px){body{display:flex;min-height:100vh}nav{flex-direction:column;flex-wrap:nowrap;width:220px;flex:none;position:sticky;top:0;height:100vh}main{margin:0}}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+#cards div,.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px}
+#cards b{display:block;font-size:26px}
+.box{margin-bottom:14px}.box h2{margin-top:0}
+#form{border:1px solid var(--line);border-radius:8px}
+th{background:#eef0f7}
+#save,#csv{background:var(--beam);color:#fff;border-color:var(--beam)}
+.pg[hidden]{display:none}.f{display:flex;flex-wrap:wrap;gap:8px;align-items:end}select{font:inherit;padding:7px;max-width:100%}
+@media print{nav,.f,h1{display:none!important}body{display:block}}
 </style>
 </head>
 <body>
+<nav><b>Inventory Shelf Life</b><a href="#dash">Dashboard</a><a href="#masuk">Barang Masuk</a><a href="#keluar">Barang Keluar</a><a href="#opname">Stock Opname</a></nav>
 <main>
-<h1>Shelf life gudang</h1>
-<p id="sum"></p><p id="status">Menyambungkan penyimpanan…</p>
+<h1 id="judul">Dashboard Stok</h1>
+<div class="pg" data-p="dash"><div id="cards"></div></div>
+<div class="pg" data-p="masuk"><p id="status">Menyambungkan penyimpanan…</p>
+<div class="box" id="denah"><h2>Rak gudang</h2>
 <div id="tabs"></div>
 <p>Kiri = dus depan (1), kanan = belakang (18). Tumpukan 1 paling bawah. Ketuk kotak untuk mengisi.</p>
 <div class="scroll"><div id="rack"></div></div>
 <div class="key"><span><i></i>Kosong</span><span><i class="bad"></i>Sudah lewat</span><span><i class="soon"></i>≤ 30 hari</span><span><i class="mid"></i>≤ 90 hari</span><span><i class="ok"></i>Aman</span></div>
 <div id="form">
 <b id="pos" style="width:100%"></b>
-<label>Nama barang<input id="nama"></label>
-<label>Batch<input id="batch" size="10"></label>
-<label>Tanggal kadaluarsa<input id="exp" type="date"></label>
+<fieldset><legend>Kelompok I</legend><label>Jenis produk / rasa<input id="nama0"></label><label>Tgl produksi<input id="prod0" type="date"></label><label>Tgl kadaluarsa<input id="exp0" type="date"></label></fieldset>
+<fieldset><legend>Kelompok II</legend><label>Jenis produk / rasa<input id="nama1"></label><label>Tgl produksi<input id="prod1" type="date"></label><label>Tgl kadaluarsa<input id="exp1" type="date"></label></fieldset>
+<fieldset><legend>Kelompok III</legend><label>Jenis produk / rasa<input id="nama2"></label><label>Tgl produksi<input id="prod2" type="date"></label><label>Tgl kadaluarsa<input id="exp2" type="date"></label></fieldset>
 <label>Sampai dus ke<input id="to" type="number" min="1" max="18"></label>
 <button id="save">Simpan</button><button id="del">Kosongkan</button>
 <div id="msg" role="status"></div>
 </div>
+</div>
 <div id="warn"></div>
-<h2>Keluarkan duluan</h2>
-<input id="q" placeholder="Cari barang atau batch">
-<div class="scroll"><table id="list"></table></div>
+<div class="box"><h2>Riwayat barang masuk</h2><div class="scroll"><table id="hm"></table></div></div></div>
+<div class="pg" data-p="dash"><div class="box" id="stok"><h2>Daftar stok (kadaluarsa terdekat)</h2>
+<button id="csv">Unduh Excel (CSV)</button>
+<input id="q" placeholder="Cari jenis atau kelompok">
+<div class="scroll"><table id="list"></table></div></div></div>
+<div class="pg" data-p="keluar"><div class="box"><h2>Form barang keluar</h2><div class="f">
+<label>Dus yang dikeluarkan<select id="kpos"></select></label><label>Pengambil<input id="ambil"></label><label>Keterangan<input id="ket"></label><button id="out">Simpan</button></div><p id="kmsg" role="status"></p></div>
+<div class="box"><h2>Riwayat barang keluar</h2><div class="scroll"><table id="hk"></table></div></div></div>
+<div class="pg" data-p="opname"><div class="box"><h2>Rekap opname (satuan: dus per jenis)</h2><div class="f"><label>Dari<input id="dari" type="date"></label><label>Sampai<input id="sampai" type="date"></label><button id="pdf">Cetak / simpan PDF</button></div><div class="scroll"><table id="op"></table></div></div></div>
 </main>
 <script>
 const R="ABCDEFGHIJ".split(""),$=id=>document.getElementById(id);
-let data={},rak="A",lvl=1,dus=1,db=null,ready=false,busy=false;
+let log={},data={},rak="A",lvl=1,dus=1,db=null,ready=false,busy=false;
+const KEL=["I","II","III"];
+const norm=v=>v.items?v:{items:[{kel:"I",nama:v.nama,prod:"",exp:v.exp}]};
+const first=v=>v.items.map(i=>i.exp).sort()[0];
+const items=()=>Object.entries(data).flatMap(([k,v])=>v.items.map(i=>[k,i]));
 const key=(r,l,d)=>r+"-"+l+"-"+d;
 const days=e=>{const n=new Date();return Math.round((Date.parse(e)-Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()))/864e5)};
 const cls=e=>{const d=days(e);return d<0?"bad":d<=30?"soon":d<=90?"mid":"ok"};
 const fmt=e=>e.split("-").reverse().join("/");
 function el(tag,text,parent){const x=document.createElement(tag);x.textContent=text;parent.append(x);return x}
+const today=()=>new Date().toLocaleDateString("sv");
+async function catat(jenis,pos,i,ambil="",ket=""){
+  const id=Date.now()+"-"+Math.random().toString(36).slice(2,7),v={jenis,pos,tgl:today(),nama:i.nama,kel:i.kel,exp:i.exp,ambil,ket};
+  if(db)await db.doc("log/"+id).set(v);
+  log[id]=v;
+  if(!db)try{localStorage.setItem("log",JSON.stringify(log))}catch(e){}
+}
+function tabel(id,head,rows){const t=$(id);t.textContent="";const h=el("tr","",t);head.forEach(x=>el("th",x,h));rows.forEach(r=>{const tr=el("tr","",t);r.forEach(x=>el("td",x,tr))})}
+function riwayat(){
+  const L=Object.keys(log).sort().reverse().map(k=>log[k]);
+  tabel("hm",["Tanggal","Posisi","Kelompok","Jenis / rasa","Kadaluarsa"],L.filter(x=>x.jenis==="masuk").slice(0,50).map(x=>[fmt(x.tgl),x.pos,x.kel,x.nama,fmt(x.exp)]));
+  tabel("hk",["Tanggal","Posisi","Kelompok","Jenis / rasa","Pengambil","Keterangan"],L.filter(x=>x.jenis==="keluar").slice(0,50).map(x=>[fmt(x.tgl),x.pos,x.kel,x.nama,x.ambil,x.ket]));
+  const s=$("kpos"),lama=s.value;s.textContent="";el("option","Pilih dus",s).value="";
+  Object.entries(data).sort((a,b)=>first(a[1]).localeCompare(first(b[1]))).forEach(([k,v])=>el("option",`${k} | ${v.items.map(i=>i.nama).join(", ")} | ${fmt(first(v))}`,s).value=k);
+  s.value=data[lama]?lama:"";
+  const a=$("dari").value,z=$("sampai").value,m={};
+  const get=n=>m[n]||(m[n]={now:0,in:0,out:0,after:0});
+  items().forEach(([,i])=>get(i.nama).now++);
+  L.forEach(x=>{const r=get(x.nama),d=x.jenis==="masuk"?1:-1;if(x.tgl>z)r.after+=d;else if(x.tgl>=a)r[d>0?"in":"out"]++});
+  tabel("op",["Jenis / rasa","Stok awal","Masuk","Keluar","Stok akhir"],Object.entries(m).map(([n,r])=>{const e=r.now-r.after;return[n,e-r.in+r.out,r.in,r.out,e]}));
+}
+function halaman(){
+  const p={masuk:"Barang Masuk",keluar:"Barang Keluar",opname:"Stock Opname"},h=location.hash.slice(1),now=p[h]?h:"dash";
+  document.querySelectorAll(".pg").forEach(x=>x.hidden=x.dataset.p!==now);
+  $("judul").textContent=p[now]||"Dashboard Stok";scrollTo(0,0);
+}
 function render(){
+  riwayat();
   const all=Object.entries(data);
-  $("sum").textContent=`${all.length} posisi terisi, ${900-all.length} kosong, ${all.filter(([,v])=>days(v.exp)<0).length} sudah kadaluarsa`;
+  $("cards").textContent="";
+  [["Dus terisi",all.length],["Dus kosong",900-all.length],["Dus kadaluarsa",all.filter(([,v])=>days(first(v))<0).length],["Dus ≤ 30 hari",all.filter(([,v])=>{const n=days(first(v));return n>=0&&n<=30}).length]].forEach(([t,n])=>{const c=el("div",t,$("cards"));el("b",n,c)});
   $("tabs").textContent="";
   R.forEach(r=>{const n=all.filter(([k])=>k[0]===r).length,b=el("button","Rak "+r,$("tabs"));el("small",n+"/90 terisi",b);b.setAttribute("aria-pressed",r===rak);b.onclick=()=>{rak=r;pick(1,1)}});
   const g=$("rack");g.textContent="";
   for(let l=5;l>0;l--){el("span",l,g);for(let d=1;d<=18;d++){
-    const v=data[key(rak,l,d)],b=el("button",v?fmt(v.exp).slice(3,5)+"/"+v.exp.slice(2,4):"",g);
-    b.className="s "+(v?cls(v.exp):"")+(l===lvl&&d===dus?" sel":"");
-    b.title=b.ariaLabel=`Tumpukan ${l}, dus ${d}: `+(v?`${v.nama}, ${fmt(v.exp)}`:"kosong");
+    const v=data[key(rak,l,d)],b=el("button",v?first(v).slice(5,7)+"/"+first(v).slice(2,4):"",g);
+    b.className="s "+(v?cls(first(v)):"")+(l===lvl&&d===dus?" sel":"");
+    b.title=b.ariaLabel=`Tumpukan ${l}, dus ${d}: `+(v?v.items.map(i=>`${i.kel}: ${i.nama}, ${fmt(i.exp)}`).join("; "):"kosong");
     b.onclick=()=>pick(l,d)}}
   el("span","",g);for(let d=1;d<=18;d++)el("span",d,g);
   const bad=[];
-  for(let d=1;d<=18;d++){let low=null;for(let l=1;l<=5;l++){const v=data[key(rak,l,d)];if(!v)continue;if(low&&v.exp<low.exp)bad.push(`dus ${d}: tumpukan ${l} lebih cepat kadaluarsa daripada tumpukan ${low.l}`);if(!low||v.exp>low.exp)low={exp:v.exp,l}}}
+  for(let d=1;d<=18;d++){let low=null;for(let l=1;l<=5;l++){const x=data[key(rak,l,d)];if(!x)continue;const v={exp:first(x)};if(low&&v.exp<low.exp)bad.push(`dus ${d}: tumpukan ${l} lebih cepat kadaluarsa daripada tumpukan ${low.l}`);if(!low||v.exp>low.exp)low={exp:v.exp,l}}}
   $("warn").textContent="";
   if(bad.length){el("h2",`Susunan rak ${rak} perlu ditukar`,$("warn"));bad.forEach(t=>el("p",t,$("warn")))}
   table();
 }
 function table(){
   const t=$("list"),q=$("q").value.toLowerCase();t.textContent="";
-  const rows=Object.entries(data).filter(([,v])=>(v.nama+" "+v.batch).toLowerCase().includes(q)).sort((a,b)=>a[1].exp.localeCompare(b[1].exp));
+  const rows=items().filter(([,i])=>(i.kel+" "+i.nama).toLowerCase().includes(q)||("kelompok "+i.kel).toLowerCase()===q).sort((a,b)=>a[1].exp.localeCompare(b[1].exp));
   if(!rows.length){el("p",q?"Tidak ada yang cocok.":"Belum ada catatan. Ketuk kotak di rak untuk mengisi.",t);return}
-  const h=el("tr","",t);["Posisi","Barang","Batch","Kadaluarsa","Sisa"].forEach(x=>el("th",x,h));
-  rows.slice(0,50).forEach(([k,v])=>{const tr=el("tr","",t),[r,l,d]=k.split("-");
-    [k,v.nama,v.batch,fmt(v.exp),days(v.exp)+" hari"].forEach(x=>el("td",x,tr));
-    tr.style.cursor="pointer";tr.onclick=()=>{rak=r;pick(+l,+d);$("form").scrollIntoView({block:"nearest"})}});
+  const h=el("tr","",t);["Posisi","Kelompok","Jenis / rasa","Produksi","Kadaluarsa","Sisa"].forEach(x=>el("th",x,h));
+  rows.slice(0,100).forEach(([k,i])=>{const tr=el("tr","",t),[r,l,d]=k.split("-");
+    [k,i.kel,i.nama,i.prod?fmt(i.prod):"-",fmt(i.exp),days(i.exp)+" hari"].forEach(x=>el("td",x,tr));
+    tr.style.cursor="pointer";tr.onclick=()=>{rak=r;location.hash="masuk";pick(+l,+d)}});
 }
 function pick(l,d){
-  lvl=l;dus=d;const v=data[key(rak,l,d)]||{};
-  $("pos").textContent=`Rak ${rak}, tumpukan ${l}, dus ${d} (${v.exp?"terisi":"kosong"})`;
-  $("nama").value=v.nama||"";$("batch").value=v.batch||"";$("exp").value=v.exp||"";$("to").value=d;$("msg").textContent="";render();
+  lvl=l;dus=d;const v=data[key(rak,l,d)];
+  $("pos").textContent=`Rak ${rak}, tumpukan ${l}, dus ${d} (${v?"terisi":"kosong"})`;
+  KEL.forEach((k,n)=>{const it=v&&v.items.find(i=>i.kel===k)||{};["nama","prod","exp"].forEach(f=>$(f+n).value=it[f]||"")});
+  $("to").value=d;$("msg").textContent="";render();
 }
 async function apply(remove){
   if(busy)return;
   const to=+$("to").value,m=$("msg"),r=rak,l=lvl;
   if(!ready){m.textContent="Data belum termuat, tunggu sebentar.";return}
   if(!(Number.isInteger(to)&&to>=dus&&to<=18)){m.textContent=`Isi "Sampai dus ke" antara ${dus} dan 18.`;return}
-  const v={nama:$("nama").value.trim(),batch:$("batch").value.trim(),exp:$("exp").value};
-  if(!remove&&(!v.nama||!v.exp)){m.textContent="Isi nama barang dan tanggal kadaluarsa dulu.";return}
+  const all=KEL.map((k,n)=>({kel:k,nama:$("nama"+n).value.trim(),prod:$("prod"+n).value,exp:$("exp"+n).value}));
+  const used=all.filter(i=>i.nama||i.prod||i.exp),v={items:used};
+  if(!remove){
+    if(!used.length){m.textContent="Isi minimal satu kelompok.";return}
+    const x=used.find(i=>!i.nama||!i.prod||!i.exp||i.exp<i.prod);
+    if(x){m.textContent=`Kelompok ${x.kel}: lengkapi jenis, tgl produksi, dan tgl kadaluarsa (tidak boleh sebelum produksi).`;return}
+  }
   const ks=[];for(let d=dus;d<=to;d++)ks.push(key(r,l,d));
   const n=ks.filter(k=>data[k]).length;
   if(remove&&!n){m.textContent="Posisi ini sudah kosong.";return}
@@ -111,8 +178,10 @@ async function apply(remove){
   busy=true;m.dataset.sig="";m.textContent="Menyimpan…";
   try{
     for(const k of ks){
+      const lama=data[k]?data[k].items:[];
       if(db){const ref=db.doc("slot/"+k);await(remove?ref.delete():ref.set(v))}
-      if(remove)delete data[k];else data[k]={...v};
+      if(remove)delete data[k];else{data[k]={...v};
+        for(const i of v.items)if(!lama.some(o=>o.kel===i.kel&&o.nama===i.nama&&o.exp===i.exp))await catat("masuk",k,i)}
     }
     if(!db)try{localStorage.setItem("slot",JSON.stringify(data))}catch(e){}
     m.textContent=remove?"Dikosongkan.":"Tersimpan.";
@@ -120,16 +189,41 @@ async function apply(remove){
   busy=false;render();
 }
 $("save").onclick=()=>apply(false);$("del").onclick=()=>apply(true);$("q").oninput=table;
+if(window.claude)$("csv").hidden=true;
+$("csv").onclick=()=>{
+  const c=x=>'"'+String(x).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';
+  const rows=[["Posisi","Kelompok","Jenis/rasa","Produksi","Kadaluarsa"],...items().map(([k,i])=>[k,i.kel,i.nama,i.prod,i.exp])];
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.map(r=>r.map(c).join(";")).join("\n")],{type:"text/csv"}));a.download="stok-shelf-life.csv";a.click();
+};
+$("out").onclick=async()=>{
+  const k=$("kpos").value,m=$("kmsg"),who=$("ambil").value.trim(),ket=$("ket").value.trim(),v=data[k];
+  if(busy)return;
+  if(!ready||!v||!who){m.textContent="Pilih dus dan isi nama pengambil.";return}
+  busy=true;
+  try{
+    if(db)await db.doc("slot/"+k).delete();
+    delete data[k];
+    if(!db)try{localStorage.setItem("slot",JSON.stringify(data))}catch(e){}
+    for(const i of v.items)await catat("keluar",k,i,who,ket);
+    m.textContent="Barang keluar tercatat.";$("ket").value="";
+  }catch(e){m.textContent="Gagal menyimpan. Coba lagi."}
+  busy=false;render();
+};
+$("dari").value=$("sampai").value=today();$("dari").onchange=$("sampai").onchange=riwayat;
+$("pdf").onclick=()=>print();if(window.claude)$("pdf").hidden=true;
+onhashchange=halaman;halaman();
 function local(){
-  try{data=JSON.parse(localStorage.getItem("slot"))||{}}catch(e){}
+  try{log=JSON.parse(localStorage.getItem("log"))||{}}catch(e){}
+  try{data=JSON.parse(localStorage.getItem("slot"))||{};for(const k in data)data[k]=norm(data[k])}catch(e){}
   ready=true;$("status").textContent="Mode lokal: data hanya tersimpan di perangkat ini.";pick(1,1);
 }
 pick(1,1);
 (async()=>{
   db=window.claude?await window.claude.use("db"):null;
   if(!db)return local();
+  db.collection("log").orderBy("tgl","desc").limit(1000).onSnapshot(q=>{log={};q.docs.forEach(x=>log[x.id]=x.data());riwayat()},()=>{$("status").textContent="Riwayat gagal dimuat."});
   db.collection("slot").limit(1000).onSnapshot(s=>{
-    data={};s.docs.forEach(x=>data[x.id]=x.data());
+    data={};s.docs.forEach(x=>data[x.id]=norm(x.data()));
     $("status").textContent="Data tersimpan online.";
     if(!ready){ready=true;pick(lvl,dus)}else render();
   },()=>{$("status").textContent="Data gagal dimuat. Buka ulang halaman."});
